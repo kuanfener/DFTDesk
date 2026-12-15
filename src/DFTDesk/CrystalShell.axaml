@@ -926,12 +926,12 @@
                   <StackPanel Spacing="4">
                     <TextBlock Classes="h2" Text="文件管理器兼容"/>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Ctrl + 鼠标中键；自动识别 Explorer 及常见第三方文件管理器，无需逐个配置进程名。"/>
+                               Text="Ctrl + 鼠标中键；内置支持 Explorer、RustyFiles、Files 等。"/>
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="6">
-                    <TextBox x:Name="AdditionalFileManagersInput" Watermark="可选：填写未能自动识别的管理器进程名"/>
+                    <TextBox x:Name="AdditionalFileManagersInput" Watermark="其他进程名，例如 MyManager.exe"/>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="通常无需填写。自动识别会结合窗口标题、文件列表控件和程序信息；若某款管理器仍未识别，可在此填写进程名（多个用逗号分隔）。第三方管理器须支持 Ctrl+C 复制本地文件。"/>
+                               Text="可在任务管理器的详细信息中查看进程名，多个名称用逗号分隔。保存后生效。第三方管理器须支持 Ctrl+C 复制本地文件。"/>
                   </StackPanel>
                 </Grid>
                 <Border Height="1" Background="{DynamicResource SubtleBorderBrush}"/>

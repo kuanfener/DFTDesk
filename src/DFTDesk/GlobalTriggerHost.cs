@@ -5,7 +5,7 @@ using SharpHook.Data;
 namespace DFTDesk;
 
 /// <summary>
-/// Ctrl+middle click in Explorer or an automatically detected third-party file manager.
+/// Ctrl+middle click in Explorer or a compatible third-party file manager.
 /// Never intercept Ctrl+left drag or send input on the global hook thread.
 /// </summary>
 internal sealed class GlobalTriggerHost : IDisposable
@@ -46,8 +46,7 @@ internal sealed class GlobalTriggerHost : IDisposable
                 var native = string.Equals(process, "explorer", StringComparison.OrdinalIgnoreCase)
                              && _platform.IsFileManagerAt(at.X, at.Y);
                 var compatible = _platform.IsFileManagerAt(at.X, at.Y) ||
-                    WheelGestureRules.IsCompatibleManager(process, Volatile.Read(ref _additional)) ||
-                    FileManagerAutoDetection.IsLikelyFileManager(window, process);
+                    WheelGestureRules.IsCompatibleManager(process, Volatile.Read(ref _additional));
                 if (!compatible) return;
                 // Avoid copying from a different window than the one clicked.
                 if (!native && FileManagerWheelSelection.Foreground != window) return;
