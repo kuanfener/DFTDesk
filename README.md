@@ -1,4 +1,4 @@
-# DFTDesk v2.3.12
+# DFTDesk v2.3.13
 
 **面向 VASP / DFT / 计算材料研究的 Windows 桌面工作台。**
 
@@ -8,7 +8,14 @@ DFTDesk 将晶体结构处理、金属团簇初猜、自由能台阶图与表面
 
 [![Windows build](https://github.com/kuanfener/DFTDesk/actions/workflows/dftdesk-windows.yml/badge.svg)](https://github.com/kuanfener/DFTDesk/actions/workflows/dftdesk-windows.yml)
 
-## v2.3.12 最新更新
+## v2.3.13 最新更新
+
+- **第三方文件管理器兼容**：Ctrl + 鼠标中键支持 RustyFiles、Files、Directory Opus、Total Commander、Explorer++、OneCommander 等，并保留原生 Explorer 选中项接口。
+- **通用扩展入口**：「主题 → 文件管理器兼容」可填写额外进程名（支持 .exe 文件名或路径、逗号分隔），保存后立即生效，无需重启或修改代码。
+- **选中项读取**：第三方管理器采用标准 Windows 文件复制（Ctrl+C / CF_HDROP），仅在指定管理器的当前前台窗口响应，验证剪贴板更新后才读取本地结构文件；尽量恢复原剪贴板，不读取历史数据。不支持系统文件复制的管理器可使用拖入文件功能。管理员权限不匹配时系统可能阻止模拟按键。
+- **回归测试**：覆盖 RustyFiles 进程名、其他管理器识别、自定义名称、Ctrl+左键不拦截与过期剪贴板拒绝。实际第三方软件的鼠标钩子与复制操作需在本机验收。
+
+## v2.3.12 更新记录
 
 - **多催化剂高区分度台阶图**：默认高对比色、不同线型与中间态平台标记；图例默认放在图下方多列，缓解 10–12 条曲线间的视觉混淆。
 - **可选绘图样式**：科研 / 高对比 / 色盲友好配色、曲线区分方式、图例位置、全部叠加 / 每组最多 5 条 / 单结构绘图、排序和图内标签；首次绘图后可选重点高亮结构，未选择时所有曲线正常显示。
@@ -82,7 +89,7 @@ HER 推荐选择本机已有的《碱性HER台阶图.opju》，ORR/OER 可选择
 
 | 页面 | 功能 |
 | --- | --- |
-| 首页 | DFTDesk 2.3.12 总览，结构转换、团簇生成、台阶图、表面 Pourbaix、DOS、COHP 六个功能入口 |
+| 首页 | DFTDesk 2.3.13 总览，结构转换、团簇生成、台阶图、表面 Pourbaix、DOS、COHP 六个功能入口 |
 | 结构文件格式转换 | 使用 ASE 进行 POSCAR / CONTCAR ⇄ CIF；导出 POSCAR 时按元素首次出现顺序稳定分组，避免同种元素重复区段；支持拖放、多选、批量导出 |
 | 团簇生成 | 任意元素、批量原子数、普通几何或 FCC 晶面取向，生成 POSCAR 和 CIF |
 | 绘制台阶图 | HER / ORR / OER 多催化剂自由能台阶，四电子 CHE 反应步、限制电位、过电位和 PDS，导出图片、Excel、Origin DAT / 原生 OPJU |

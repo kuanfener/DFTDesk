@@ -23,6 +23,7 @@ internal sealed partial class MainForm : Form
     private readonly List<string> _paths = [];
     private CancellationTokenSource? _cancellation;
     private bool _busy;
+    private bool _wheelSelectionBusy;
     private Label? _recentEmpty;
     private Label? _selectedCount;
 
@@ -45,7 +46,10 @@ internal sealed partial class MainForm : Form
             AddFiles(files, replace: true);
             _ = StartBatchAsync(target);
         };
-        _global.WheelRequested += (x, y) => Post(() => OpenExplorerWheel(new Point(x, y)));
+        _global.SetAdditionalManagers(_shell.AdditionalFileManagers);
+        _shell.FileManagerSettingsChanged += _global.SetAdditionalManagers;
+        _global.WheelRequested += (x, y, window, native) =>
+            Post(async () => await OpenFileManagerWheelAsync(new Point(x, y), window, native));
         _global.Failure += error => Post(() => Log("全局手势不可用：" + error));
 
         DragEnter += (_, e) => e.Effect = e.Data?.GetDataPresent(DataFormats.FileDrop) == true
@@ -171,18 +175,31 @@ internal sealed partial class MainForm : Form
         RefreshFiles();
     }
 
-    private void OpenExplorerWheel(Point at)
+    private async Task OpenFileManagerWheelAsync(Point at, nint window, bool native)
     {
-        if (_busy) return;
+        if (_busy || _wheelSelectionBusy || IsDisposed) return;
         if (_popup.Visible)
         {
             _popup.Hide();
             return;
         }
-        var selection = _global.SelectedFiles();
-        if (!selection.Any(path => CrystalFiles.Detect(path) is not null)) return;
-        AddFiles(selection, replace: true);
-        _popup.OpenAt(at, activate: true);
+        // Read selection before activating the popup (which changes focus).
+        if (!native && FileManagerWheelSelection.Foreground != window) return;
+        _wheelSelectionBusy = true;
+        try
+        {
+            var selection = await _global.SelectedFilesAsync(window, native);
+            if (_busy || IsDisposed || (!native && FileManagerWheelSelection.Foreground != window)) return;
+            if (!selection.Any(path => CrystalFiles.Detect(path) is not null))
+            {
+                if (!native) Log("未读取到选中的结构文件。请先选中本地 POSCAR、CONTCAR 或 CIF；第三方管理器需要支持标准文件复制。");
+                return;
+            }
+            AddFiles(selection, replace: true);
+            _popup.OpenAt(at, activate: true);
+        }
+        catch (Exception ex) { if (!IsDisposed) Log("读取文件管理器选中项失败：" + ex.Message); }
+        finally { _wheelSelectionBusy = false; }
     }
 
     private void Post(Action action)

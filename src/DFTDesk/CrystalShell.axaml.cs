@@ -45,6 +45,7 @@ internal sealed partial class CrystalShell : UserControl
     private int _windowHeight = 760;
     private bool _startWithWindows;
     private bool _minimizeToTray = true;
+    private string _additionalFileManagers = "";
     private bool _reduced;
     private bool _collapsed;
     private bool _initializing = true;
@@ -63,6 +64,7 @@ internal sealed partial class CrystalShell : UserControl
     public event Action<string>? OutputDirectoryChanged;
     public event Action<bool>? CartesianChanged;
     public event Action<DrawingColor, double>? ThemeChanged;
+    public event Action<string>? FileManagerSettingsChanged;
     public event Action? AseCheckRequested;
     public event Action? PymatgenCheckRequested;
     public event Action? NumpyCheckRequested;
@@ -240,6 +242,7 @@ internal sealed partial class CrystalShell : UserControl
     public double CurrentOpacity => _opacity / 100;
     public (int Width, int Height) StartupWindowSize => (_windowWidth, _windowHeight);
     public bool MinimizeToTrayEnabled => _minimizeToTray;
+    public string AdditionalFileManagers => _additionalFileManagers;
     public string PythonExecutablePath => Part<TextBox>("AsePythonExecutable").Text?.Trim() is { Length: > 0 } executable
         ? executable : "python";
     public void SetAseStatus(string text)
@@ -916,6 +919,7 @@ internal sealed partial class CrystalShell : UserControl
         public bool ReduceMotion { get; set; }
         public bool StartWithWindows { get; set; }
         public bool MinimizeToTray { get; set; } = true;
+        public string AdditionalFileManagers { get; set; } = "";
         public int WindowWidth { get; set; } = 1080;
         public int WindowHeight { get; set; } = 760;
     }
@@ -934,6 +938,9 @@ internal sealed partial class CrystalShell : UserControl
             _reduced = saved.ReduceMotion;
             _startWithWindows = saved.StartWithWindows;
             _minimizeToTray = saved.MinimizeToTray;
+            _additionalFileManagers = saved.AdditionalFileManagers ?? "";
+            Part<TextBox>("AdditionalFileManagersInput").Text = _additionalFileManagers;
+            FileManagerSettingsChanged?.Invoke(_additionalFileManagers);
             _windowWidth = Math.Clamp(saved.WindowWidth, 820, 3840);
             _windowHeight = Math.Clamp(saved.WindowHeight, 560, 2160);
             Part<TextBox>("WindowWidthInput").Text = _windowWidth.ToString();
@@ -967,6 +974,7 @@ internal sealed partial class CrystalShell : UserControl
                 ReduceMotion = _reduced,
                 StartWithWindows = _startWithWindows,
                 MinimizeToTray = _minimizeToTray,
+                AdditionalFileManagers = _additionalFileManagers,
                 WindowWidth = _windowWidth,
                 WindowHeight = _windowHeight,
             }, new JsonSerializerOptions { WriteIndented = true }));
@@ -1132,6 +1140,10 @@ internal sealed partial class CrystalShell : UserControl
         }
         _startWithWindows = launchAtLogin;
         _minimizeToTray = minimizeToTray;
+        _additionalFileManagers = string.Join(", ", WheelGestureRules.ParseAdditionalManagers(
+            Part<TextBox>("AdditionalFileManagersInput").Text));
+        Part<TextBox>("AdditionalFileManagersInput").Text = _additionalFileManagers;
+        FileManagerSettingsChanged?.Invoke(_additionalFileManagers);
         SaveSettings();
         Part<TextBlock>("StartupStatus").Text = "设置已保存。开机启动：" +
             (_startWithWindows ? "开启" : "关闭") + "；最小化到托盘：" +
