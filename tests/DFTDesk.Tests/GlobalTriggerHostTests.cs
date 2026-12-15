@@ -25,18 +25,6 @@ public class GlobalTriggerHostTests
         Assert.False(WheelGestureRules.IsStationaryClick(100, 200, 100, 207));
     }
 
-    [Theory]
-    [InlineData("RustyFiles.exe")]
-    [InlineData("RUSTYFILES")]
-    [InlineData("rustyfiles-desktop")]
-    [InlineData("Files")]
-    [InlineData("TOTALCMD64.exe")]
-    [InlineData("Explorer++")]
-    public void Recognizes_compatible_manager_processes(string process)
-    {
-        Assert.True(WheelGestureRules.IsCompatibleManager(process, Array.Empty<string>()));
-    }
-
     [Fact]
     public void Additional_managers_accept_paths_and_exact_names()
     {
@@ -44,6 +32,9 @@ public class GlobalTriggerHostTests
             "OtherManager.exe; C:\\Apps\\Another.exe, othermanager， third.EXE");
         Assert.Equal(new[] { "OtherManager", "Another", "third" }, names);
         Assert.True(WheelGestureRules.IsCompatibleManager("another.exe", names));
+        Assert.False(WheelGestureRules.IsCompatibleManager("RustyFiles.exe", Array.Empty<string>()));
+        Assert.False(WheelGestureRules.IsCompatibleManager("Files", Array.Empty<string>()));
+        Assert.False(WheelGestureRules.IsCompatibleManager("TOTALCMD64.exe", Array.Empty<string>()));
         Assert.False(WheelGestureRules.IsCompatibleManager("another-browser", names));
         Assert.False(WheelGestureRules.IsCompatibleManager("msedge", names));
         Assert.False(WheelGestureRules.IsCompatibleManager("notrustyfiles", names));

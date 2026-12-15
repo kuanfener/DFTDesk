@@ -926,12 +926,12 @@
                   <StackPanel Spacing="4">
                     <TextBlock Classes="h2" Text="文件管理器兼容"/>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Ctrl + 鼠标中键；内置支持 Explorer、RustyFiles、Files 等。"/>
+                               Text="Ctrl + 鼠标中键；Windows 资源管理器原生支持，其他文件管理器需手动添加进程名。"/>
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="6">
-                    <TextBox x:Name="AdditionalFileManagersInput" Watermark="其他进程名，例如 MyManager.exe"/>
+                    <TextBox x:Name="AdditionalFileManagersInput" Watermark="第三方文件管理器进程名，例如 RustyFiles.exe"/>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="可在任务管理器的详细信息中查看进程名，多个名称用逗号分隔。保存后生效。第三方管理器须支持 Ctrl+C 复制本地文件。"/>
+                               Text="仅对这里填写的第三方文件管理器启用。可在任务管理器的详细信息中查看进程名，多个名称用逗号分隔；保存后生效。第三方管理器须支持 Ctrl+C 复制本地文件。"/>
                   </StackPanel>
                 </Grid>
                 <Border Height="1" Background="{DynamicResource SubtleBorderBrush}"/>

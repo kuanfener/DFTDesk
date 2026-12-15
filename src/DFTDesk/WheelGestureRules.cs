@@ -4,17 +4,6 @@ namespace DFTDesk;
 internal static class WheelGestureRules
 {
     private const int ClickTolerancePixels = 6;
-    // Exact process names, never a substring or a generic browser/terminal match.
-    private static readonly HashSet<string> CompatibleManagers = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "rustyfiles", "rustyfiles-desktop", "Files", "dopus", "TOTALCMD64", "TOTALCMD",
-        "XYplorer", "OneCommander", "Q-Dir", "FreeCommander", "FreeCommander XE",
-        "FPilot", "FilePilot", "Explorer++", "ExplorerPlusPlus", "doublecmd",
-        "MultiCommander", "xplorer2", "xplorer2_64", "TablacusExplorer", "TE64", "TE32",
-        "NexusFile", "AltapSalamander", "salamand", "salamand64", "muCommander",
-        "fman", "WinFiles", "FileVoyager", "DirectoryOpus", "Clover", "CubicExplorer"
-    };
-
     public static string NormalizeProcessName(string? value)
     {
         var name = (value ?? "").Trim().Trim('"');
@@ -34,8 +23,7 @@ internal static class WheelGestureRules
     public static bool IsCompatibleManager(string? process, IEnumerable<string> additional)
     {
         var name = NormalizeProcessName(process);
-        return name.Length > 0 && (CompatibleManagers.Contains(name) ||
-            additional.Contains(name, StringComparer.OrdinalIgnoreCase));
+        return name.Length > 0 && additional.Contains(name, StringComparer.OrdinalIgnoreCase);
     }
 
     // Only read clipboard data produced after the current shortcut, never stale files.
