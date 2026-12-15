@@ -49,6 +49,35 @@ public class GlobalTriggerHostTests
         Assert.False(WheelGestureRules.IsCompatibleManager("notrustyfiles", names));
     }
 
+
+    [Fact]
+    public void Auto_detects_unknown_file_managers_without_process_name_configuration()
+    {
+        Assert.True(FileManagerAutoDetection.LooksLikeFileManager(
+            "newmanager", "Acme File Manager", "Browse local folders",
+            "Downloads", "AcmeMainWindow", new[] { "AcmeListView" }));
+        Assert.True(FileManagerAutoDetection.LooksLikeFileManager(
+            "newmanager", "Acme Tools", "Local file browser",
+            "Downloads", "AcmeMainWindow", new[] { "AcmeListView" }));
+        Assert.True(FileManagerAutoDetection.LooksLikeFileManager(
+            "newmanager", "Acme Tools", "Acme",
+            @"D:\Research\POSCARs - Acme", "QtMainWindow",
+            new[] { "QWidget", "SysListView32" }));
+    }
+
+    [Fact]
+    public void Auto_detection_does_not_claim_arbitrary_browser_or_list_windows()
+    {
+        Assert.False(FileManagerAutoDetection.LooksLikeFileManager(
+            "msedge", "Microsoft Edge", "Browser",
+            "Research - Microsoft Edge", "Chrome_WidgetWin_1",
+            new[] { "Chrome_RenderWidgetHostHWND" }));
+        Assert.False(FileManagerAutoDetection.LooksLikeFileManager(
+            "notepad", "Notepad", "Text editor",
+            "Untitled - Notepad", "Notepad",
+            new[] { "SysListView32" }));
+    }
+
     [Fact]
     public void Stale_or_unrelated_clipboard_data_is_not_a_selection()
     {
